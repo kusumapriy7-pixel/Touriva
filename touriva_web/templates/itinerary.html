@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}{{ destination }} Itinerary | Touriva{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  {% if itinerary.is_demo %}
+  <div class="demo-banner">
+    ⚡ <strong>Demo Mode</strong> — This is a sample itinerary. Add your OpenAI API key in <code>.env</code> for a real AI-generated plan.
+  </div>
+  {% endif %}
+
+  {% if itinerary.get('error') %}
+  <div class="error-banner">⚠️ AI error: {{ itinerary.error }} — showing demo itinerary instead.</div>
+  {% endif %}
+
+  <!-- ── Trip header ──────────────────────────────────────────────────────── -->
+  <div class="itin-header">
+    <div class="itin-header-left">
+      <div class="itin-badge">✈ Your Itinerary</div>
+      <h1 class="itin-title">{{ destination }}</h1>
+      <div class="itin-meta-row">
+        <span class="itin-chip">📅 {{ days }} Days</span>
+        <span class="itin-chip">👥 {{ travelers }} Traveller{% if travelers > 1 %}s{% endif %}</span>
+        <span class="itin-chip">✈️ {{ travel_type }}</span>
+        <span class="itin-chip">💰 {{ fmt_inr(budget) }}</span>
+        {% for i in interests %}<span class="itin-chip">{{ i }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="itin-header-right">
+      <button class="itin-action-btn" onclick="window.print()">🖨️ Print</button>
+      <button class="itin-action-btn primary" id="save-btn">💾 Save Trip</button>
+      <a href="{{ url_for('plan') }}?destination={{ destination }}" class="itin-action-btn">🔄 Regenerate</a>
+    </div>
+  </div>
+
+  <div class="itin-layout">
+
+    <!-- ── LEFT: Daily schedule ─────────────────────────────────────────── -->
+    <div class="itin-main">
+
+      <!-- Accommodation card (shown above day cards) -->
+      {% if accommodation %}
+      <div class="accommodation-card">
+        <div class="acc-header">
+          <div class="acc-title-row">
+            <span class="acc-icon">🏨</span>
+            <div>
+              <h3 class="acc-title">Your Stay in {{ destination }}</h3>
+              <p class="acc-subtitle">{{ accommodation.room_type }} &nbsp;·&nbsp; {{ accommodation.bed_type }} &nbsp;·&nbsp; {{ accommodation.meal_plan }}</p>
+            </div>
+          </div>
+          <div class="acc-cost-badge">{{ fmt_inr(accommodation.room_cost) }}</div>
+        </div>
+        <div class="acc-details">
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">📅 Check-in</span>
+            <span class="acc-detail-val">{{ accommodation.checkin }}</span>
+          </div>
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">📅 Check-out</span>
+            <span class="acc-detail-val">{{ accommodation.checkout }}</span>
+          </div>
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">🌙 Nights</span>
+            <span class="acc-detail-val">{{ days }}</span>
+          </div>
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">💰 Per Night</span>
+            <span class="acc-detail-val">{{ fmt_inr(accommodation.price_per_night) }}</span>
+          </div>
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">👤 Guest</span>
+            <span class="acc-detail-val">{{ accommodation.guest_name or "—" }}</span>
+          </div>
+          <div class="acc-detail-item">
+            <span class="acc-detail-label">📧 Email</span>
+            <span class="acc-detail-val">{{ accommodation.guest_email or "—" }}</span>
+          </div>
+        </div>
+        {% if accommodation.special_requests %}
+        <div class="acc-requests">
+          📝 <em>{{ accommodation.special_requests }}</em>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Day-by-day schedule -->
+      {% for day in itinerary.schedule %}
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-number">Day {{ day.day }}</div>
+          <div class="day-title">{{ day.title }}</div>
+        </div>
+        <div class="day-body">
+          <div class="time-block morning">
+            <div class="time-label">🌅 Morning</div>
+            <div class="time-content">
+              <div class="time-activity">{{ day.morning.activity }}</div>
+              <div class="time-detail">
+                <span>📍 {{ day.morning.place }}</span>
+                <span>⏱ {{ day.morning.duration }}</span>
+                <span class="time-cost">₹{{ day.morning.cost | int }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="time-block afternoon">
+            <div class="time-label">☀️ Afternoon</div>
+            <div class="time-content">
+              <div class="time-activity">{{ day.afternoon.activity }}</div>
+              <div class="time-detail">
+                <span>📍 {{ day.afternoon.place }}</span>
+                <span>⏱ {{ day.afternoon.duration }}</span>
+                <span class="time-cost">₹{{ day.afternoon.cost | int }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="time-block evening">
+            <div class="time-label">🌙 Evening</div>
+            <div class="time-content">
+              <div class="time-activity">{{ day.evening.activity }}</div>
+              <div class="time-detail">
+                <span>📍 {{ day.evening.place }}</span>
+                <span>⏱ {{ day.evening.duration }}</span>
+                <span class="time-cost">₹{{ day.evening.cost | int }}</span>
+              </div>
+            </div>
+          </div>
+          {% if day.tips %}
+          <div class="day-tips">
+            {% for tip in day.tips %}<span class="day-tip">💡 {{ tip }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- ── RIGHT: Sidebar ───────────────────────────────────────────────── -->
+    <aside class="itin-sidebar">
+
+      <!-- ★ Confirm Booking CTA -->
+      {% if accommodation %}
+      <div class="sidebar-card book-cta-card">
+        <div class="book-cta-icon">🎉</div>
+        <h3 class="book-cta-title">Ready to Book?</h3>
+        <p class="book-cta-sub">Confirm your {{ accommodation.room_type }} stay in {{ destination }} for {{ days }} night{{ "s" if days > 1 }}.</p>
+        <div class="book-cta-price">
+          <span>Room Total</span>
+          <strong>{{ fmt_inr(accommodation.room_cost) }}</strong>
+        </div>
+        <form method="POST" action="{{ url_for('book') }}" id="book-form">
+          <input type="hidden" name="destination"       value="{{ destination }}">
+          <input type="hidden" name="checkin"           value="{{ accommodation.checkin }}">
+          <input type="hidden" name="checkout"          value="{{ accommodation.checkout }}">
+          <input type="hidden" name="days"              value="{{ days }}">
+          <input type="hidden" name="travelers"         value="{{ travelers }}">
+          <input type="hidden" name="travel_type"       value="{{ travel_type }}">
+          <input type="hidden" name="room_type"         value="{{ accommodation.room_type }}">
+          <input type="hidden" name="bed_type"          value="{{ accommodation.bed_type }}">
+          <input type="hidden" name="meal_plan"         value="{{ accommodation.meal_plan }}">
+          <input type="hidden" name="special_requests"  value="{{ accommodation.special_requests }}">
+          <input type="hidden" name="guest_name"        value="{{ accommodation.guest_name }}">
+          <input type="hidden" name="guest_email"       value="{{ accommodation.guest_email }}">
+          <input type="hidden" name="guest_phone"       value="{{ accommodation.guest_phone }}">
+          <input type="hidden" name="budget"            value="{{ budget }}">
+          <input type="hidden" name="interests"         value="{{ interests | tojson }}">
+          <input type="hidden" name="itinerary_json"    value="{{ itinerary | tojson }}">
+          <input type="hidden" name="room_cost"         value="{{ accommodation.room_cost }}">
+          <input type="hidden" name="total_cost"        value="{{ budget | int + accommodation.room_cost | int }}">
+          <button type="submit" class="book-confirm-btn">
+            ✅ Confirm My Booking
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Budget breakdown -->
+      <div class="sidebar-card">
+        <h3 class="sidebar-card-title">💰 Budget Breakdown</h3>
+        {% set b = itinerary.budget_breakdown %}
+        {% set cats = [
+          ("🏨","Accommodation", b.accommodation),
+          ("🍽️","Food",          b.food),
+          ("🚌","Transport",     b.transport),
+          ("🎟️","Activities",    b.activities),
+          ("🛍️","Shopping",      b.shopping),
+          ("📦","Miscellaneous", b.miscellaneous)
+        ] %}
+        {% for emoji, label, amt in cats %}
+        <div class="budget-row">
+          <span class="budget-label">{{ emoji }} {{ label }}</span>
+          <span class="budget-amount">₹{{ amt | int }}</span>
+        </div>
+        {% endfor %}
+        {% if accommodation %}
+        <div class="budget-row" style="border-top:2px dashed #e2e8f0; margin-top:4px; padding-top:10px;">
+          <span class="budget-label">🏨 Room (estimated)</span>
+          <span class="budget-amount">₹{{ accommodation.room_cost | int }}</span>
+        </div>
+        {% endif %}
+        <div class="budget-total">
+          <span>Trip Total</span>
+          <span>₹{{ b.total | int }}</span>
+        </div>
+        {% if b.total > budget %}
+        <div class="budget-warning">⚠️ Estimated cost exceeds your budget of {{ fmt_inr(budget) }}</div>
+        {% else %}
+        <div class="budget-ok">✅ Within budget — ₹{{ (budget - b.total) | int }} remaining</div>
+        {% endif %}
+      </div>
+
+      <!-- Restaurants -->
+      <div class="sidebar-card">
+        <h3 class="sidebar-card-title">🍽️ Recommended Restaurants</h3>
+        {% for r in itinerary.restaurants %}
+        <div class="restaurant-row">
+          <div class="rest-name">{{ r.name }}</div>
+          <div class="rest-meta">
+            <span class="rest-cuisine">{{ r.cuisine }}</span>
+            <span class="rest-rating">⭐ {{ r.rating }}</span>
+            <span class="rest-price">{{ r.price }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Travel tips -->
+      <div class="sidebar-card">
+        <h3 class="sidebar-card-title">💡 Travel Tips</h3>
+        <ul class="tips-list">
+          {% for tip in itinerary.tips %}
+          <li>{{ tip }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Map link -->
+      <a href="{{ itinerary.map_url }}" target="_blank" class="map-btn">
+        🗺️ Open in Google Maps
+      </a>
+
+    </aside>
+  </div>
+</div>
+
+<!-- Hidden trip data for save-trip -->
+<script>
+const TRIP_DATA = {
+  destination: {{ destination | tojson }},
+  days:        {{ days }},
+  budget:      {{ budget }},
+  travelers:   {{ travelers }},
+  travel_type: {{ travel_type | tojson }},
+  interests:   {{ interests | tojson }},
+  itinerary:   {{ itinerary | tojson }}
+};
+
+document.getElementById('save-btn').addEventListener('click', async function() {
+  this.disabled = true;
+  this.textContent = '⏳ Saving…';
+  const r = await fetch('/save-trip', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(TRIP_DATA)
+  });
+  if (r.ok) {
+    this.textContent = '✅ Saved!';
+    this.classList.add('saved');
+  } else {
+    this.textContent = '❌ Error';
+    this.disabled = false;
+  }
+});
+</script>
+{% endblock %}

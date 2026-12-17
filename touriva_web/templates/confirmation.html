@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed! | Touriva{% endblock %}
+
+{% block content %}
+
+<!-- ── Confetti (pure CSS) ────────────────────────────────────────────────── -->
+<div class="confetti-container" aria-hidden="true">
+  {% for i in range(40) %}
+  <div class="cc cc{{ (loop.index0 % 8) }}"></div>
+  {% endfor %}
+</div>
+
+<div class="confirm-page">
+
+  <!-- ════════════════════════════════════════════════════════
+       HERO — Congratulations banner
+  ═════════════════════════════════════════════════════════ -->
+  <div class="confirm-hero">
+    <div class="confirm-tick">✅</div>
+    <p class="confirm-label">BOOKING CONFIRMED</p>
+    <h1 class="confirm-h1">🎉 Congratulations, {{ booking.guest_name.split()[0] }}!</h1>
+    <p class="confirm-desc">
+      Your <strong>{{ booking.days }}-night stay</strong> in
+      <strong>{{ booking.destination }}</strong> has been successfully booked.<br>
+      A confirmation has been sent to <strong>{{ booking.guest_email }}</strong>.
+    </p>
+
+    <!-- Booking reference pill -->
+    <div class="confirm-ref-pill">
+      <span class="ref-label">Booking Reference</span>
+      <span class="ref-code">{{ booking.ref }}</span>
+    </div>
+  </div>
+
+  <div class="confirm-body">
+
+    <!-- ════════════════════════════════════════════════════════
+         BOOKING SUMMARY CARDS
+    ═════════════════════════════════════════════════════════ -->
+    <div class="confirm-grid-4">
+
+      <div class="csum-card">
+        <div class="csum-icon">✈️</div>
+        <div class="csum-info">
+          <span class="csum-label">Destination</span>
+          <span class="csum-val">{{ booking.destination }}</span>
+        </div>
+      </div>
+
+      <div class="csum-card">
+        <div class="csum-icon">📅</div>
+        <div class="csum-info">
+          <span class="csum-label">Check-in → Check-out</span>
+          <span class="csum-val">{{ booking.checkin }} → {{ booking.checkout }}</span>
+        </div>
+      </div>
+
+      <div class="csum-card">
+        <div class="csum-icon">🏨</div>
+        <div class="csum-info">
+          <span class="csum-label">Room Type</span>
+          <span class="csum-val">{{ booking.room_type }}</span>
+        </div>
+      </div>
+
+      <div class="csum-card">
+        <div class="csum-icon">💰</div>
+        <div class="csum-info">
+          <span class="csum-label">Total Estimated Cost</span>
+          <span class="csum-val teal">{{ fmt_inr(booking.total_cost) }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         DETAIL SECTIONS
+    ═════════════════════════════════════════════════════════ -->
+    <div class="confirm-detail-grid">
+
+      <!-- Trip details -->
+      <div class="cdetail-card">
+        <h3 class="cdetail-title">✈️ Trip Details</h3>
+        <div class="cdetail-row"><span>Destination</span><strong>{{ booking.destination }}</strong></div>
+        <div class="cdetail-row"><span>Duration</span><strong>{{ booking.days }} Night{{ "s" if booking.days > 1 }}</strong></div>
+        <div class="cdetail-row"><span>Travellers</span><strong>{{ booking.travelers }}</strong></div>
+        <div class="cdetail-row"><span>Travel Style</span><strong>{{ booking.travel_type }}</strong></div>
+        {% if booking.interests %}
+        <div class="cdetail-row">
+          <span>Interests</span>
+          <strong>
+            {% if booking.interests is string %}
+              {{ booking.interests | replace('["','') | replace('"]','') | replace('","',' · ') }}
+            {% else %}
+              {{ booking.interests | join(' · ') }}
+            {% endif %}
+          </strong>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Accommodation -->
+      <div class="cdetail-card">
+        <h3 class="cdetail-title">🏨 Accommodation</h3>
+        <div class="cdetail-row"><span>Room Type</span><strong>{{ booking.room_type }}</strong></div>
+        <div class="cdetail-row"><span>Bed</span><strong>{{ booking.bed_type }}</strong></div>
+        <div class="cdetail-row"><span>Meal Plan</span><strong>{{ booking.meal_plan }}</strong></div>
+        <div class="cdetail-row"><span>Check-in</span><strong>{{ booking.checkin }}</strong></div>
+        <div class="cdetail-row"><span>Check-out</span><strong>{{ booking.checkout }}</strong></div>
+        {% if booking.special_requests %}
+        <div class="cdetail-row"><span>Requests</span><strong>{{ booking.special_requests }}</strong></div>
+        {% endif %}
+      </div>
+
+      <!-- Guest -->
+      <div class="cdetail-card">
+        <h3 class="cdetail-title">👤 Guest Details</h3>
+        <div class="cdetail-row"><span>Name</span><strong>{{ booking.guest_name }}</strong></div>
+        <div class="cdetail-row"><span>Email</span><strong>{{ booking.guest_email }}</strong></div>
+        {% if booking.guest_phone %}
+        <div class="cdetail-row"><span>Phone</span><strong>{{ booking.guest_phone }}</strong></div>
+        {% endif %}
+      </div>
+
+      <!-- Cost breakdown -->
+      <div class="cdetail-card cost-card">
+        <h3 class="cdetail-title">💰 Cost Breakdown</h3>
+        <div class="cdetail-row"><span>Trip Budget</span><strong>{{ fmt_inr(booking.budget) }}</strong></div>
+        <div class="cdetail-row"><span>Room (est.)</span><strong>{{ fmt_inr(booking.room_cost) }}</strong></div>
+        <div class="cdetail-divider"></div>
+        <div class="cdetail-row total-row">
+          <span>Total Estimated</span>
+          <strong class="total-amt">{{ fmt_inr(booking.total_cost) }}</strong>
+        </div>
+        <p class="cost-note">Room costs are illustrative estimates. Actual rates set by property.</p>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         WHAT'S NEXT
+    ═════════════════════════════════════════════════════════ -->
+    <div class="whats-next">
+      <h2 class="wn-title">📋 What Happens Next?</h2>
+      <div class="wn-steps">
+        <div class="wn-step">
+          <div class="wn-num">1</div>
+          <div class="wn-text">
+            <strong>Save your booking reference</strong>
+            <span>Keep <em>{{ booking.ref }}</em> for any queries or changes.</span>
+          </div>
+        </div>
+        <div class="wn-step">
+          <div class="wn-num">2</div>
+          <div class="wn-text">
+            <strong>Check your email</strong>
+            <span>Your full itinerary will be delivered to {{ booking.guest_email }}.</span>
+          </div>
+        </div>
+        <div class="wn-step">
+          <div class="wn-num">3</div>
+          <div class="wn-text">
+            <strong>Pack your bags! 🧳</strong>
+            <span>Your adventure to {{ booking.destination }} is confirmed. Have an amazing trip!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         ITINERARY PREVIEW (collapsible)
+    ═════════════════════════════════════════════════════════ -->
+    {% if itinerary and itinerary.schedule %}
+    <div class="itin-preview">
+      <button class="itin-toggle" onclick="toggleItin(this)">
+        📋 View Your Day-by-Day Itinerary ▼
+      </button>
+      <div class="itin-preview-body" id="itin-body" style="display:none">
+
+        {% if itinerary.is_demo %}
+        <div class="demo-banner" style="margin-bottom:16px">
+          ⚡ <strong>Sample itinerary</strong> — Add your OpenAI key in <code>.env</code> for a personalised AI plan.
+        </div>
+        {% endif %}
+
+        {% for day in itinerary.schedule %}
+        <div class="day-card">
+          <div class="day-header">
+            <div class="day-number">Day {{ day.day }}</div>
+            <div class="day-title">{{ day.title }}</div>
+          </div>
+          <div class="day-body">
+            <div class="time-block morning">
+              <div class="time-label">🌅 Morning</div>
+              <div class="time-content">
+                <div class="time-activity">{{ day.morning.activity }}</div>
+                <div class="time-detail">
+                  <span>📍 {{ day.morning.place }}</span>
+                  <span>⏱ {{ day.morning.duration }}</span>
+                  <span class="time-cost">₹{{ day.morning.cost | int }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="time-block afternoon">
+              <div class="time-label">☀️ Afternoon</div>
+              <div class="time-content">
+                <div class="time-activity">{{ day.afternoon.activity }}</div>
+                <div class="time-detail">
+                  <span>📍 {{ day.afternoon.place }}</span>
+                  <span>⏱ {{ day.afternoon.duration }}</span>
+                  <span class="time-cost">₹{{ day.afternoon.cost | int }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="time-block evening">
+              <div class="time-label">🌙 Evening</div>
+              <div class="time-content">
+                <div class="time-activity">{{ day.evening.activity }}</div>
+                <div class="time-detail">
+                  <span>📍 {{ day.evening.place }}</span>
+                  <span>⏱ {{ day.evening.duration }}</span>
+                  <span class="time-cost">₹{{ day.evening.cost | int }}</span>
+                </div>
+              </div>
+            </div>
+            {% if day.tips %}
+            <div class="day-tips">
+              {% for tip in day.tips %}<span class="day-tip">💡 {{ tip }}</span>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Map link -->
+        <a href="{{ itinerary.map_url }}" target="_blank" class="map-btn" style="margin-top:8px">
+          🗺️ Open {{ booking.destination }} in Google Maps
+        </a>
+
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ════════════════════════════════════════════════════════
+         ACTION BUTTONS
+    ═════════════════════════════════════════════════════════ -->
+    <div class="confirm-actions">
+      <button onclick="window.print()" class="confirm-btn outline">🖨️ Print</button>
+      <a href="{{ url_for('saved_trips') }}" class="confirm-btn outline">💾 Saved Trips</a>
+      <a href="{{ url_for('plan') }}"        class="confirm-btn primary">✈️ Plan Another Trip</a>
+    </div>
+
+  </div><!-- /confirm-body -->
+</div><!-- /confirm-page -->
+
+<script>
+function toggleItin(btn) {
+  const body = document.getElementById('itin-body');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  btn.textContent    = open
+    ? '📋 Hide Itinerary ▲'
+    : '📋 View Your Day-by-Day Itinerary ▼';
+}
+</script>
+{% endblock %}

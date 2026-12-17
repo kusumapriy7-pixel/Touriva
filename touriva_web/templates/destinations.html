@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Destinations | Touriva{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  <!-- ── Filter bar ──────────────────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <form method="GET" action="{{ url_for('destinations') }}" class="filter-form">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search destinations…" class="filter-input"/>
+      <select name="country" class="filter-select">
+        <option value="">All Countries</option>
+        {% for c in countries %}
+          <option value="{{ c }}" {% if c == country %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="tag" class="filter-select">
+        <option value="">All Interests</option>
+        {% for t in all_tags %}
+          <option value="{{ t }}" {% if t == tag %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="filter-btn">Search</button>
+      {% if q or tag or country %}
+        <a href="{{ url_for('destinations') }}" class="filter-clear">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- ── Count line ─────────────────────────────────────────────────────── -->
+  <div class="count-row">
+    <span class="count-text">Showing <strong>{{ showing }}</strong> of {{ total }} destinations</span>
+    <span class="count-note">Illustrative budget estimates in INR (₹); actual prices vary by season, departure city &amp; stay type.</span>
+  </div>
+
+  <!-- ── Grid ───────────────────────────────────────────────────────────── -->
+  {% if destinations %}
+  <div class="dest-grid">
+    {% for dest in destinations %}
+    <div class="dest-card">
+      <div class="dest-img-wrap">
+        <img src="{{ dest.image }}" alt="{{ dest.name }}" class="dest-img" loading="lazy"/>
+        <span class="dest-country-badge">{{ dest.country }}</span>
+        <div class="dest-overlay">
+          <div class="dest-name-block">
+            <h3 class="dest-name">{{ dest.name }}</h3>
+            <p class="dest-country-sm">{{ dest.country }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="dest-body">
+        <p class="dest-desc">{{ dest.description }}</p>
+        <div class="dest-tags">
+          {% for t in dest.tags %}
+            <span class="dest-tag">{{ t }}</span>
+          {% endfor %}
+        </div>
+        <div class="dest-meta">
+          <span class="dest-days">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ dest.days }} Days
+          </span>
+          <span class="dest-budget">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Est. {{ fmt_inr(dest.budget) }}
+          </span>
+        </div>
+        <a href="{{ url_for('plan') }}?destination={{ dest.name }}" class="plan-btn">
+          Plan This Trip →
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No destinations found</h3>
+    <p>Try a different search term or clear the filters.</p>
+    <a href="{{ url_for('destinations') }}" class="btn-outline">Clear filters</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

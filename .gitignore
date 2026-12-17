@@ -1,0 +1,52 @@
+# ===================================================
+# TravelMate AI - Git Ignore Rules
+# Files listed here will NOT be uploaded to GitHub
+# ===================================================
+
+# --- SECURITY: Never upload these ---
+.env
+*.env
+
+# --- Python cache files ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# --- Virtual environment ---
+venv/
+env/
+.venv/
+.env/
+
+# --- IDE / Editor files ---
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# --- Build / distribution ---
+dist/
+build/
+*.egg-info/
+
+# --- Testing ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Database (keep schema, ignore data) ---
+data/*.db
+data/*.sqlite
+
+# --- Generated PDFs ---
+*.pdf
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS files ---
+Thumbs.db
+desktop.ini

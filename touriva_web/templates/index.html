@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Touriva | AI Travel Planner — Explore More. Plan Smarter.{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      TOURIVA | AI TRAVEL PLANNER
+    </div>
+
+    <h1 class="hero-title">
+      Explore More. <span class="hero-accent">Plan</span><br>
+      <span class="hero-accent">Smarter.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Discover iconic getaways across India and around the world. Enter your destination, budget in ₹,
+      days, and interests to get a personalized day-by-day itinerary with routes, interactive maps, and
+      PDF export.
+    </p>
+
+    <!-- Search bar -->
+    <form class="hero-search" action="{{ url_for('plan') }}" method="GET">
+      <div class="search-box">
+        <svg class="search-pin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <input
+          type="text"
+          name="destination"
+          placeholder="Where do you want to go? (e.g., Goa, Kerala, Jaipur, Paris, Tokyo)"
+          class="search-input"
+          autocomplete="off"
+        />
+        <button type="submit" class="search-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Start Planning →
+        </button>
+      </div>
+    </form>
+
+    <!-- Popular chips -->
+    <div class="popular-row">
+      <span class="popular-label">Popular:</span>
+      {% set popular = ["Goa, India","Kerala, India","Jaipur, India","Manali, India","Dubai, UAE","Tokyo, Japan","Paris, France"] %}
+      {% for place in popular %}
+        {% set dest = place.split(',')[0].strip() %}
+        <a href="{{ url_for('plan') }}?destination={{ dest }}" class="popular-chip">{{ place }}</a>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Destination Grid ───────────────────────────────────────────────────── -->
+<section class="destinations-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Popular Destinations</h2>
+      <p class="section-sub">Handpicked getaways across India and the world</p>
+    </div>
+    <a href="{{ url_for('destinations') }}" class="see-all-btn">See all 20 destinations →</a>
+  </div>
+
+  <div class="dest-grid">
+    {% for dest in destinations %}
+    <div class="dest-card">
+      <div class="dest-img-wrap">
+        <img src="{{ dest.image }}" alt="{{ dest.name }}" class="dest-img" loading="lazy"/>
+        <span class="dest-country-badge">{{ dest.country }}</span>
+        <div class="dest-overlay">
+          <div class="dest-name-block">
+            <h3 class="dest-name">{{ dest.name }}</h3>
+            <p class="dest-country-sm">{{ dest.country }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="dest-body">
+        <p class="dest-desc">{{ dest.description }}</p>
+        <div class="dest-meta">
+          <span class="dest-days">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ dest.days }} Days
+          </span>
+          <span class="dest-budget">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Est. {{ dest.budget | int | format_inr }}
+          </span>
+        </div>
+        <a href="{{ url_for('plan') }}?destination={{ dest.name }}" class="plan-btn">
+          Plan This Trip →
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── Why Touriva ────────────────────────────────────────────────────────── -->
+<section class="features-section">
+  <h2 class="section-title center">Why Touriva?</h2>
+  <div class="features-grid">
+
+    <a href="{{ url_for('plan') }}" class="feature-card feature-link">
+      <div class="feature-icon">🤖</div>
+      <h3>AI-Powered Itineraries</h3>
+      <p>Get a personalised day-by-day plan based on your interests, budget and travel style.</p>
+      <span class="feature-cta">Start Planning →</span>
+    </a>
+
+    <a href="{{ url_for('plan') }}" class="feature-card feature-link">
+      <div class="feature-icon">💰</div>
+      <h3>Budget in ₹</h3>
+      <p>All estimates in Indian Rupees. Know exactly where your money goes before you leave.</p>
+      <span class="feature-cta">Plan with Budget →</span>
+    </a>
+
+    <a href="https://www.google.com/maps/search/tourist+attractions" target="_blank" class="feature-card feature-link">
+      <div class="feature-icon">🗺️</div>
+      <h3>Interactive Maps</h3>
+      <p>Open every attraction and restaurant directly in Google Maps with one click.</p>
+      <span class="feature-cta">Open Maps →</span>
+    </a>
+
+    <a href="{{ url_for('plan') }}" class="feature-card feature-link">
+      <div class="feature-icon">📄</div>
+      <h3>PDF Export</h3>
+      <p>Download your complete itinerary as a professional PDF to carry offline.</p>
+      <span class="feature-cta">Generate PDF →</span>
+    </a>
+
+  </div>
+</section>
+
+{% endblock %}

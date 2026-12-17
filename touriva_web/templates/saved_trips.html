@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Saved Trips | Touriva{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>💾 Saved Trips</h1>
+    <p>All your saved itineraries in one place.</p>
+  </div>
+
+  {% if trips %}
+  <div class="saved-grid">
+    {% for trip in trips %}
+    <div class="saved-card">
+      <div class="saved-card-header">
+        <div>
+          <h3 class="saved-dest">✈️ {{ trip.destination }}</h3>
+          <p class="saved-date">Saved on {{ trip.created_at[:10] }}</p>
+        </div>
+        <form method="POST" action="{{ url_for('delete_trip', trip_id=trip.id) }}"
+              onsubmit="return confirm('Delete this trip?')">
+          <button type="submit" class="delete-btn">🗑</button>
+        </form>
+      </div>
+      <div class="saved-meta">
+        <span class="itin-chip">📅 {{ trip.days }} Days</span>
+        <span class="itin-chip">👥 {{ trip.travelers }}</span>
+        <span class="itin-chip">✈️ {{ trip.travel_type }}</span>
+        <span class="itin-chip">💰 {{ fmt_inr(trip.budget) }}</span>
+      </div>
+      {% if trip.interests %}
+      <div class="saved-interests">
+        {% for i in trip.interests %}<span class="dest-tag">{{ i }}</span>{% endfor %}
+      </div>
+      {% endif %}
+      <a href="{{ url_for('plan') }}?destination={{ trip.destination }}"
+         class="plan-btn" style="margin-top:14px; display:block; text-align:center">
+        🔄 Re-plan This Trip
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🧳</div>
+    <h3>No saved trips yet</h3>
+    <p>Generate an itinerary and click "Save Trip" to store it here.</p>
+    <a href="{{ url_for('plan') }}" class="btn-primary">Plan Your First Trip</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
