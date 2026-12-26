@@ -1,0 +1,11 @@
+# Touriva – AI Travel Planner
+# Web application dependencies
+# Install with: pip install -r requirements.txt
+
+flask>=3.0.0
+python-dotenv>=1.0.0
+openai>=1.35.0
+requests>=2.32.0
+reportlab>=4.2.0
+gunicorn>=22.0.0
+pytest>=8.2.0

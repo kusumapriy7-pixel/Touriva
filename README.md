@@ -1,151 +1,232 @@
-# ✈️ TravelMate AI – Intelligent Travel Planning Assistant
+# ✈️ Touriva – AI Travel Planner
 
-A Python desktop application that helps you plan trips using AI-generated itineraries, budget tracking, destination guides and PDF export.
+> Explore More. Plan Smarter.
+
+A full-stack Python web application that helps you plan personalised trips with AI-generated itineraries, budget tracking, accommodation booking, destination guides and a booking confirmation system.
 
 ---
 
-## 📌 Problem Statement
+## 🖼️ Screenshots
 
-Planning a trip involves juggling many things at once — finding attractions, estimating costs, choosing restaurants, mapping routes and keeping track of a budget. TravelMate AI brings all of that into one desktop application with AI-powered itinerary generation.
+| Home | Plan a Trip | Booking Confirmed |
+|------|------------|-------------------|
+| Hero search + destination cards | 3-step form with room selection | Congratulations page with booking ref |
 
 ---
 
 ## ✨ Features
 
-- **AI Itinerary Generator** — Day-by-day travel plans powered by OpenAI
-- **Trip Planner Form** — Enter destination, dates, budget, interests and preferences
-- **Budget Manager** — Estimate and track expenses by category
-- **Destination Explorer** — Discover attractions, restaurants and landmarks
-- **Interactive Maps** — Open locations directly in Google Maps
-- **Saved Trips** — Store and manage trips in a local SQLite database
-- **PDF Export** — Generate a professional travel itinerary PDF
+| Feature | Detail |
+|---------|--------|
+| 🤖 AI Itineraries | Day-by-day plans via OpenAI (falls back to demo mode) |
+| 🗺️ 20 Destinations | India + international, with real Unsplash photos |
+| 🏨 Room Booking | 8 room types, check-in/out, meal plan, guest details |
+| 🎉 Booking Confirmation | Unique reference (TVR-YYYY-XXXX), cost summary |
+| 💰 Budget Tracker | Category-wise breakdown, over-budget warning |
+| 💾 Saved Trips | SQLite-backed, persists across sessions |
+| 🗺️ Maps | One-click Google Maps links for every destination |
+| 🔍 Explore Page | Filter by country, interest tag, search |
+| 📄 PDF Export | Print-friendly itinerary page |
+| ⚡ Demo Mode | Fully functional without any API key |
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Technology       | Purpose                          |
-|-----------------|----------------------------------|
-| Python 3.11      | Main programming language        |
-| PySide6          | Desktop GUI framework            |
-| SQLite           | Local trip storage               |
-| OpenAI API       | AI itinerary generation          |
-| Google Maps API  | Location and map features        |
-| ReportLab        | PDF generation                   |
-| python-dotenv    | Secure API key management        |
-| Pytest           | Automated testing                |
+| Layer | Technology |
+|-------|-----------|
+| Language | Python 3.11+ |
+| Web Framework | Flask 3.x |
+| Frontend | Jinja2 templates + vanilla CSS/JS |
+| Database | SQLite (via Python `sqlite3`) |
+| AI | OpenAI API (optional) |
+| Styling | Custom CSS — pastel light theme |
+| Deployment | Gunicorn + Render / Railway |
+| Testing | Pytest — 42 tests |
 
 ---
 
 ## 📁 Project Structure
 
 ```
-TravelMate-AI/
-├── main.py                  # Entry point
-├── requirements.txt         # Python dependencies
-├── .env.example             # API key template
-├── .gitignore
-├── README.md
-├── app/
-│   ├── ui/                  # All screens
-│   │   ├── main_window.py   # Sidebar + navigation
-│   │   ├── dashboard.py     # Home screen
-│   │   ├── trip_planner.py  # Trip creation form
-│   │   ├── itinerary.py     # AI-generated plan view
-│   │   ├── saved_trips.py   # Manage saved trips
-│   │   └── settings.py      # App settings
-│   ├── services/            # External API integrations
-│   │   ├── ai_service.py    # OpenAI
-│   │   ├── places_service.py# Google Places
-│   │   ├── maps_service.py  # Google Maps
-│   │   └── budget_service.py# Budget calculations
-│   ├── database/            # SQLite layer
-│   │   ├── db.py
-│   │   └── trip_repository.py
-│   └── utils/               # Shared helpers
-│       ├── validators.py
-│       └── pdf_export.py
-├── tests/                   # Automated tests
-├── assets/images/           # Icons and images
-└── data/                    # SQLite database file
+touriva_web/              ← Main application (run this)
+├── app.py                ← Flask app, routes, DB, AI logic
+├── run.py                ← Local dev server launcher
+├── wsgi.py               ← Production Gunicorn entry point
+├── requirements.txt      ← Python dependencies
+├── Procfile              ← Render / Railway deploy config
+├── render.yaml           ← Render.com configuration
+├── .env.example          ← Environment variable template
+│
+├── templates/            ← Jinja2 HTML templates
+│   ├── base.html         ← Navbar + footer layout
+│   ├── index.html        ← Home page
+│   ├── plan.html         ← 3-step trip planning form
+│   ├── itinerary.html    ← AI-generated day plan
+│   ├── confirmation.html ← Booking confirmed page
+│   ├── destinations.html ← Browse all destinations
+│   └── saved_trips.html  ← Manage saved trips
+│
+├── static/
+│   ├── css/style.css     ← Full pastel theme stylesheet
+│   └── js/main.js        ← Minimal JS helpers
+│
+├── data/
+│   └── touriva.db        ← SQLite database (auto-created)
+│
+└── tests/
+    └── test_app.py       ← 42 automated tests
 ```
 
 ---
 
 ## ⚙️ Installation
 
-### 1. Install Python 3.11
+### Prerequisites
+- Python 3.11 or higher
+- pip
 
-Download from https://www.python.org/downloads/  
-**Important:** Check "Add python.exe to PATH" during installation.
-
-### 2. Clone the repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/TravelMate-AI.git
-cd TravelMate-AI
+git clone https://github.com/YOUR_USERNAME/touriva.git
+cd touriva
 ```
 
-### 3. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
+# Windows
 python -m venv venv
-venv\Scripts\activate      # Windows
-source venv/bin/activate   # macOS / Linux
+venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
 ```bash
+cd touriva_web
 pip install -r requirements.txt
 ```
 
-### 5. Configure API keys
+### 4. Configure environment variables
 
 ```bash
-copy .env.example .env     # Windows
-cp .env.example .env       # macOS / Linux
+# Windows
+copy .env.example .env
+
+# macOS / Linux
+cp .env.example .env
 ```
 
-Edit `.env` and add your API keys.
+Open `.env` and set your values:
 
-### 6. Run the application
+```env
+SECRET_KEY=any-long-random-string
+FLASK_ENV=development
+FLASK_DEBUG=1
+
+# Optional — leave blank to use Demo Mode
+OPENAI_API_KEY=sk-...
+GOOGLE_MAPS_API_KEY=AIza...
+```
+
+### 5. Start the application
 
 ```bash
-python main.py
+python run.py
 ```
 
----
-
-## 🔑 API Configuration
-
-| Variable             | Where to get it                              |
-|---------------------|----------------------------------------------|
-| `OPENAI_API_KEY`     | https://platform.openai.com/api-keys        |
-| `GOOGLE_MAPS_API_KEY`| https://console.cloud.google.com/           |
-
-The application works without API keys — it will show clear messages where live data would appear.
+Open your browser at: **http://127.0.0.1:5000**
 
 ---
 
 ## 🧪 Running Tests
 
 ```bash
-pytest tests/ -v
+cd touriva_web
+python -m pytest tests/ -v
+```
+
+**Expected output:** `42 passed in ~0.5s`
+
+Test coverage:
+- Page routing (8 tests)
+- Booking flow (7 tests)
+- Save-trip API (3 tests)
+- Destination data integrity (9 tests)
+- Itinerary generation (6 tests)
+- Room pricing logic (3 tests)
+- Utility functions (5 tests)
+- Delete trip (1 test)
+
+---
+
+## 🔑 API Keys
+
+| Key | Required | Purpose | Get it |
+|-----|----------|---------|--------|
+| `OPENAI_API_KEY` | Optional | Real AI itineraries | [platform.openai.com](https://platform.openai.com/api-keys) |
+| `GOOGLE_MAPS_API_KEY` | Optional | Enhanced maps | [console.cloud.google.com](https://console.cloud.google.com/) |
+
+**Without any API key:** the app runs in Demo Mode — all features work with sample data.
+
+---
+
+## 🚀 Deployment (Render.com – Free Tier)
+
+1. Push this repository to GitHub
+2. Go to [render.com](https://render.com) → **New Web Service**
+3. Connect your GitHub repository
+4. Set **Root Directory** to `touriva_web`
+5. Set **Build Command**: `pip install -r requirements.txt`
+6. Set **Start Command**: `gunicorn wsgi:application --bind 0.0.0.0:$PORT`
+7. Add environment variables: `SECRET_KEY`, `OPENAI_API_KEY` (optional)
+8. Deploy → get your public URL
+
+Alternatively use the included `render.yaml` for one-click deploy.
+
+---
+
+## 📜 Exact Commands Summary
+
+```bash
+# Install
+cd touriva_web
+pip install -r requirements.txt
+
+# Configure
+copy .env.example .env     # then edit .env
+
+# Run
+python run.py              # → http://127.0.0.1:5000
+
+# Test
+python -m pytest tests/ -v
+
+# Production (Gunicorn)
+gunicorn wsgi:application --bind 0.0.0.0:5000
 ```
 
 ---
 
-## 🚀 Future Enhancements
+## 🔮 Future Enhancements
 
-- Offline map support
-- Multi-language support
-- Flight and hotel price integration
-- Trip sharing and collaboration
-- Mobile companion app
+- Real-time flight and hotel price lookup
+- User accounts and login
+- Multi-language support (Hindi, Tamil, Telugu)
+- WhatsApp booking confirmation
+- Mobile app (React Native)
 
 ---
 
 ## 📄 Licence
 
-MIT Licence — free to use, modify and distribute.
+MIT — free to use, modify and deploy.
+
+---
+
+*Built with ❤️ using Python + Flask*
